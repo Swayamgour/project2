@@ -11,6 +11,10 @@ export const revalidate = 600;
 export async function generateStaticParams() {
   const { data } = await fetchApi("getPublishedBlogs");
   return (data?.data || []).filter((p) => p.slug).map((p) => ({ slug: p.slug }));
+
+
+  
+
 }
 
 export async function generateMetadata({ params }) {
