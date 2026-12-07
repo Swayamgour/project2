@@ -6,7 +6,7 @@ import View from "@/views/company/CompanyPartners";
 export const revalidate = 600;
 
 export const metadata = buildMetadata(
-    "Partners | JJC Systems",
+    "Partners",
     "Our vendor and technology partnerships: Microsoft, Dell, Lenovo, OpenText, ConnectWise, Cisco, Check Point, Fortinet, HPE, SentinelOne, Proofpoint and more.",
     {},
     { path: "/why-us/partners" }

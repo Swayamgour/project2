@@ -465,7 +465,7 @@ export default function Header({ brandName = "JJC", brandSuffix = "Systems" }) {
           title: "File Server Migration to SharePoint",
           description: "See how a healthcare organization improved secure access and day-to-day collaboration.",
           ctaLabel: "Read The Story",
-          path: "/FeaturedSuccess",
+          path: "/featured-success",
         },
         footerLinks: [
           { icon: BookOpen, label: "Explore All Success Stories", sub: "Browse outcomes across industries and solutions", path: "/case-studies" },
@@ -489,8 +489,8 @@ export default function Header({ brandName = "JJC", brandSuffix = "Systems" }) {
             heading: "Company",
             icon: Building2,
             items: [
-              { label: "About Us", path: "/About" },
-              { label: "Leadership", path: "/why-us/team" },
+              { label: "About Us", path: "/about" },
+              { label: "Leadership", path: "/company/leadership" },
               { label: "Locations", path: "/why-us/locations" },
               { label: "Partners", path: "/why-us/partners" },
               { label: "Careers", path: "/why-us/careers" },
@@ -525,7 +525,7 @@ export default function Header({ brandName = "JJC", brandSuffix = "Systems" }) {
           title: "A Partner You Can Count On.",
           text: "We blend strategy, implementation, and support with accountability at every step so you can move forward with confidence.",
           cta: "Learn About JJC systems",
-          path: "/About",
+          path: "/about",
         },
       },
 

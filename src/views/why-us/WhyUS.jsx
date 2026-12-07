@@ -28,7 +28,7 @@ const WhyUS = () => {
         primaryCtaLink: "/consultation",
 
         secondaryCtaText: "Read about the firm",
-        secondaryCtaAnchor: "/company/about",
+        secondaryCtaAnchor: "/about",
 
         glance: {
             title: "The short version",

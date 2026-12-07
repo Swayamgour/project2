@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
   const { topic } = await params;
   const meta = TOPICS[topic] || { label: topic, icon: "#i-docs" };
   return buildMetadata(
-    `${meta.label} | Resources | JJC Systems`,
+    `${meta.label} | Resources`,
     `Articles and resources on ${meta.label} from JJC Systems.`,
     {},
     { path: `/resources/topics/${topic}` }

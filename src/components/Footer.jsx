@@ -15,7 +15,7 @@ import { useGetCategoryQuery } from '../redux/api';
 import ContactSection from "../components/ContactForm"; // 👈 Import ContactSection
 
 const COMPANY_LINKS = [
-  { label: "About Us", to: "/About" },
+  { label: "About Us", to: "/about" },
   { label: "Why Us", to: "/why-us" },
   { label: "Our Approach", to: "/why-us/our-approach" },
   { label: "Locations", to: "/why-us/locations" },

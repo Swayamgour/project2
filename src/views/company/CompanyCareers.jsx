@@ -30,7 +30,7 @@ export default function CompanyCareers() {
     primaryCtaLink: "#roles",
 
     secondaryCtaText: "Read about the firm",
-    secondaryCtaAnchor: "/company/about",
+    secondaryCtaAnchor: "/about",
 
     glance: {
       title: "What we offer",

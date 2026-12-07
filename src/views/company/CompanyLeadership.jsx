@@ -298,7 +298,7 @@ export default function CompanyLeadership() {
                   <use href="#i-arrow-r"></use>
                 </svg>
               </a>
-              <a className="btn btn-ghost" href="/company/locations">
+              <a className="btn btn-ghost" href="/why-us/locations">
                 See our locations{" "}
                 <svg>
                   <use href="#i-arrow-r"></use>

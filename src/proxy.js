@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
 
-// react-router matched paths case-insensitively; the App Router is case-sensitive.
-// Keep old lowercase links/bookmarks working for the two routes that use capitals.
-// (Done here with an exact-match check: `redirects()` in next.config is case-insensitive
-//  and would redirect /About to itself in a loop.)
+// Normalize legacy capitalized URLs (/About, /FeaturedSuccess) to lowercase canonical paths.
+// Handled here with an exact-match check because redirects() in next.config is case-insensitive.
 const CASE_FIXES = {
-  "/about": "/About",
-  "/featuredsuccess": "/FeaturedSuccess",
+  "/About": "/about",
+  "/FeaturedSuccess": "/featured-success",
+  "/featuredsuccess": "/featured-success",
 };
 
 export function proxy(request) {
   const { pathname } = request.nextUrl;
-  const target = CASE_FIXES[pathname.toLowerCase()];
+  const target = CASE_FIXES[pathname];
 
   if (target && pathname !== target) {
     const url = request.nextUrl.clone();
@@ -22,5 +21,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/about", "/featuredsuccess"],
+  matcher: ["/About", "/FeaturedSuccess", "/featuredsuccess"],
 };

@@ -1,7 +1,7 @@
 import NotFound from "@/views/NotFound";
 
 export const metadata = {
-  title: "Page not found | JJC Systems",
+  title: "Page not found",
   robots: { index: false, follow: false },
 };
 

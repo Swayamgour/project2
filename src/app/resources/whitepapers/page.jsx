@@ -6,7 +6,7 @@ import View from "@/views/resources/Whitepapers";
 export const revalidate = 600;
 
 export const metadata = buildMetadata(
-    "Whitepapers | JJC Systems",
+    "Whitepapers",
     "Long-form research on Microsoft platforms and the industries that run on them — a thesis, evidence, an applicable framework, and references to Microsoft documentation.",
     {},
     { path: "/resources/whitepapers" }

@@ -473,7 +473,7 @@ export default function CompanyPartners() {
                   <use href="#i-arrow-r"></use>
                 </svg>
               </a>
-              <a className="btn btn-ghost" href="/About">
+              <a className="btn btn-ghost" href="/about">
                 Read about the firm{" "}
                 <svg>
                   <use href="#i-arrow-r"></use>

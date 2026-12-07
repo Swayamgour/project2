@@ -88,7 +88,7 @@ export default function Home() {
                      <div className="slide-grid">
                         <div className="slide-copy">
                            <span className="eyebrow">{slide.eyebrow}</span>
-                           {index === 0 ? <h1>{slide.title}</h1> : <h1>{slide.title}</h1>}
+                           {index === 0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
                            <p>{slide.description}</p>
                            <a className="btn btn-primary" href={'/contact'}>
                               {slide.ctaText}{" "}
@@ -355,7 +355,7 @@ export default function Home() {
                   </p>
                   <a className="link-more" href="#contact">
                      Schedule Your Personalized Demo{" "}
-                     <svg>2
+                     <svg>
                         <use href="#i-arrow-r"></use>
                      </svg>
                   </a>

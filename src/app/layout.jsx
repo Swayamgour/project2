@@ -1,11 +1,12 @@
-
 import "./globals.css";
 
 import Providers from "@/components/Providers";
 import PreloadApi from "@/components/PreloadApi";
 import AppShell from "@/components/AppShell";
+import JsonLd from "@/components/JsonLd";
 
-import { fetchApi, assertUpstream } from "@/lib/server-data";
+import { fetchApi } from "@/lib/server-data";
+import { organizationSchema, websiteSchema } from "@/lib/schema";
 import {
   SITE_URL,
   SITE_NAME,
@@ -26,7 +27,7 @@ export const metadata = {
   metadataBase: new URL(SITE_URL),
 
   title: {
-    default: SITE_NAME,
+    default: `${SITE_NAME} | Microsoft Consulting & Managed IT Services`,
     template: `%s | ${SITE_NAME}`,
   },
 
@@ -37,6 +38,12 @@ export const metadata = {
     icon: "/favicon.png",
     shortcut: "/favicon.png",
     apple: "/favicon.png",
+  },
+
+  alternates: {
+    types: {
+      "application/rss+xml": `${SITE_URL}/rss.xml`,
+    },
   },
 
   openGraph: {
@@ -69,12 +76,25 @@ export default async function RootLayout({ children }) {
     fetchApi("getCaseStudyCategory"),
   ]);
 
-  assertUpstream(categories);
-  assertUpstream(caseStudyCategories);
+  const preloadEntries = [
+    categories.data != null && {
+      endpointName: "getCategory",
+      arg: undefined,
+      value: categories.data,
+    },
+    caseStudyCategories.data != null && {
+      endpointName: "getCaseStudyCategory",
+      arg: undefined,
+      value: caseStudyCategories.data,
+    },
+  ].filter(Boolean);
 
   return (
     <html lang="en" className={jakarta.variable}>
       <head>
+        {/* Global Organization + WebSite Schema */}
+        <JsonLd data={[organizationSchema(), websiteSchema()]} />
+
         {/* Google Analytics */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-92MTPB0B5T"
@@ -93,20 +113,7 @@ export default async function RootLayout({ children }) {
 
       <body>
         <Providers>
-          <PreloadApi
-            entries={[
-              {
-                endpointName: "getCategory",
-                arg: undefined,
-                value: categories.data,
-              },
-              {
-                endpointName: "getCaseStudyCategory",
-                arg: undefined,
-                value: caseStudyCategories.data,
-              },
-            ]}
-          />
+          {preloadEntries.length > 0 && <PreloadApi entries={preloadEntries} />}
 
           <AppShell>{children}</AppShell>
         </Providers>

@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useGetPublishedBlogsQuery } from '../../redux/api';
 import Link from "next/link";
+import Image from "next/image";
 import Loader from '../../components/Loader';
 import HeroSection from '../../components/HeroSection';
 
@@ -297,7 +298,13 @@ function Blog() {
                       <span className="plat">{post.platformLabel}</span>
                     </>) :
 
-                    <img src={post?.featureImage} alt={post?.featureImage || "featureImage"} />
+                    <Image
+                      src={post.featureImage}
+                      alt={post?.imageAlt || post?.title || "Blog article"}
+                      width={800}
+                      height={450}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
                   }
                 </Link>
                 <div className="bbody">
@@ -308,7 +315,9 @@ function Blog() {
                   <h3><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3>
                   <p>{post.description}</p>
                   <div className="bfoot">
-                    <span>{formatDate(post.publishedAt)} &middot; {post.readTime}</span>
+                    <span>
+                      <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time> &middot; {post.readTime}
+                    </span>
                     <Link className="link-more" href={`/blog/${post.slug}`}>
                       Read <svg><use href="#i-arrow-r" /></svg>
                     </Link>

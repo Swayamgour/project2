@@ -14,7 +14,7 @@ export const endpoints = {
   getIndustryBySlug: (slug) => `/pages/industry/${slug}`,
 
   getBlogCategories: () => "/blog-categories",
-  getPublishedBlogs: () => "/blog",
+  getPublishedBlogs: () => "/blog?limit=100",
   getBlogBySlug: (slug) => `/blog/slug/${slug}`,
 
   getCategoriesBySlug: (slug) => `/categories/${slug}/items`,

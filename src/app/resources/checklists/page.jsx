@@ -6,7 +6,7 @@ import View from "@/views/resources/Checklists";
 export const revalidate = 600;
 
 export const metadata = buildMetadata(
-    "Checklists | JJC Systems",
+    "Checklists",
     "Working readiness and audit checklists for Microsoft platforms — tick through them, see a live readiness score, and find out what to do about the gaps.",
     {},
     { path: "/resources/checklists" }

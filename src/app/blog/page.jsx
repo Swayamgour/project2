@@ -6,7 +6,7 @@ import View from "@/views/blog/Blog";
 export const revalidate = 600;
 
 export const metadata = buildMetadata(
-    "Blog | JJC Systems",
+    "Blog",
     "Not product announcements. These are the arguments we find ourselves making in client meetings \u2014 why a project stalls, what a platform genuinely changes, and where the expensive mistakes hide.",
     {},
     { path: "/blog" }

@@ -1,12 +1,15 @@
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { fetchApi, assertUpstream } from "@/lib/server-data";
+import { breadcrumbSchema, serviceSchema, faqSchema } from "@/lib/schema";
 import PreloadApi from "@/components/PreloadApi";
+import JsonLd from "@/components/JsonLd";
 import View from "@/views/platforms/PlatformsMicrosoft365";
 
-// SSG + ISR: pages from generateStaticParams are built at `next build`;
-// anything else is rendered on first request. All are re-validated every 10 minutes.
 export const revalidate = 600;
+
+const formatSlug = (s = "") =>
+  s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export async function generateStaticParams() {
   const { data } = await fetchApi("getCategory");
@@ -21,13 +24,16 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const { data: apiData } = await fetchApi("getPlatformBySlug", slug);
   const pageData = apiData?.data;
+  const label = pageData?.title || formatSlug(slug);
   return buildMetadata(
-    pageData?.seo?.metaTitle || "Microsoft 365 Consulting & Implementation | JJC Systems",
-    pageData?.seo?.metaDescription || "Microsoft 365 consulting, migration and optimization. Get the collaboration, security and governance capability you already pay for actually working.",
+    pageData?.seo?.metaTitle || `${label} Consulting & Implementation`,
+    pageData?.seo?.metaDescription ||
+      pageData?.shortDescription ||
+      `${label} consulting, implementation, migration, and managed support by JJC Systems.`,
     {
       keywords: pageData?.seo?.keywords,
       canonicalUrl: pageData?.seo?.canonicalUrl,
-      ogImage: pageData?.seo?.ogImage,
+      ogImage: pageData?.seo?.ogImage || pageData?.hero?.image?.url,
     },
     { path: `/platforms/${slug}` }
   );
@@ -39,8 +45,27 @@ export default async function Page({ params }) {
   if (status === 404) notFound();
   assertUpstream({ data, status });
 
+  const pageData = data?.data;
+  const title = pageData?.title || formatSlug(slug);
+
   return (
     <>
+      <JsonLd
+        data={[
+          serviceSchema({
+            name: `${title} Consulting & Implementation`,
+            description: pageData?.shortDescription || pageData?.seo?.metaDescription,
+            path: `/platforms/${slug}`,
+            serviceType: `${title} Platform Services`,
+          }),
+          breadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Platforms", url: "/platforms" },
+            { name: title, url: `/platforms/${slug}` },
+          ]),
+          faqSchema(pageData?.faqs?.items),
+        ]}
+      />
       <PreloadApi entries={[{ endpointName: "getPlatformBySlug", arg: slug, value: data }]} />
       <View />
     </>

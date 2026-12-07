@@ -1,29 +1,23 @@
 import { buildMetadata } from "@/lib/seo";
-import { fetchApi, assertUpstream } from "@/lib/server-data";
-import PreloadApi from "@/components/PreloadApi";
-import View from "@/views/resources/Whitepapers";
-
-export const revalidate = 600;
+import { breadcrumbSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
+import View from "@/views/resources/Resources";
 
 export const metadata = buildMetadata(
-    "Whitepapers | JJC Systems",
-    "Long-form research on Microsoft platforms and the industries that run on them — a thesis, evidence, an applicable framework, and references to Microsoft documentation.",
-    {},
-    { path: "/resources/whitepapers" }
-  );
+  "Resources",
+  "Browse JJC Systems blog articles, implementation guides, actionable checklists, whitepapers, and events organized by Microsoft platform and topic.",
+  {},
+  { path: "/resources" }
+);
 
-export default async function Page() {
-  const [getWhitepapersRes] = await Promise.all([
-    fetchApi("getWhitepapers"),
-  ]);
-  assertUpstream(getWhitepapersRes);
-
+export default function Page() {
   return (
     <>
-      <PreloadApi
-        entries={[
-            { endpointName: "getWhitepapers", arg: undefined, value: getWhitepapersRes.data },
-        ]}
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: "Resources", url: "/resources" },
+        ])}
       />
       <View />
     </>

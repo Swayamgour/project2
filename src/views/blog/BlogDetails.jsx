@@ -1,13 +1,50 @@
 "use client";
 
-import React from 'react';
+import React, { useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
-import { useGetBlogBySlugQuery } from '../../redux/api'
-import Loader from '../../components/Loader';
+import { useGetBlogBySlugQuery } from "../../redux/api";
+import Loader from "../../components/Loader";
+
+function slugifyHeading(text = "") {
+  return text
+    .replace(/<[^>]*>/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
+}
+
+function addHeadingIdsAndExtractToc(html = "") {
+  if (!html) return { htmlWithIds: "", toc: [] };
+  const toc = [];
+  const seen = new Map();
+
+  const htmlWithIds = html.replace(
+    /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
+    (full, tag, attrs, inner) => {
+      const text = inner.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+      if (!text) return full;
+
+      const existingIdMatch = attrs.match(/\sid=["']([^"']+)["']/i);
+      let id = existingIdMatch ? existingIdMatch[1] : slugifyHeading(text) || "section";
+      const count = seen.get(id) || 0;
+      seen.set(id, count + 1);
+      if (count > 0 && !existingIdMatch) {
+        id = `${id}-${count}`;
+      }
+
+      toc.push({ id, text, level: tag.toLowerCase() });
+      if (existingIdMatch) return full;
+      return `<${tag}${attrs} id="${id}">${inner}</${tag}>`;
+    }
+  );
+
+  return { htmlWithIds, toc };
+}
 
 function BlogPost() {
-  // Helper to get icon SVG
   const getIcon = (iconName) => {
     const icons = {
       erp: <svg><use href="#i-erp" /></svg>,
@@ -17,7 +54,7 @@ function BlogPost() {
       device: <svg><use href="#i-device" /></svg>,
       shield: <svg><use href="#i-shield" /></svg>,
       cloud: <svg><use href="#i-cloud" /></svg>,
-      sales: <svg><use href="#i-sales" /></svg>
+      sales: <svg><use href="#i-sales" /></svg>,
     };
     return icons[iconName] || icons.chart;
   };
@@ -25,17 +62,15 @@ function BlogPost() {
   const { slug } = useParams();
   const { data: blogPost, isLoading, isError } = useGetBlogBySlugQuery(slug);
 
-  const blogData = blogPost?.data;
+  const { htmlWithIds, toc } = useMemo(
+    () => addHeadingIdsAndExtractToc(blogPost?.data?.content || ""),
+    [blogPost?.data?.content]
+  );
 
-  // Loading state
   if (isLoading) {
-    return (
-      <Loader />
-
-    );
+    return <Loader />;
   }
 
-  // Error state
   if (isError || !blogPost?.data) {
     return (
       <main id="main">
@@ -48,17 +83,14 @@ function BlogPost() {
     );
   }
 
-  // Destructure data
   const { data, related } = blogPost;
   const {
     title,
     description,
-    content,
     platform,
     service,
     industry,
     type,
-    icon,
     readTime,
     publishedAt,
     author,
@@ -67,86 +99,70 @@ function BlogPost() {
     serviceLabel,
     industryLabel,
     breadcrumb,
-    takeaways
+    takeaways,
+    faqs = [],
   } = data;
 
-  // Format date
   const formatDate = (dateString) => {
-    if (!dateString) return '';
+    if (!dateString) return "";
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
+    return date.toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
     });
   };
 
-  // Get industry label
   const getIndustryLabel = () => {
     if (industryLabel) return industryLabel;
-    if (industry === 'healthcare') return 'Healthcare';
-    if (industry === 'legal') return 'Legal';
-    if (industry === 'professional-services') return 'Professional Services';
-    if (industry === 'education') return 'Education';
-    if (industry === 'retail-distribution') return 'Retail & Distribution';
-    return industry || '';
+    if (industry === "healthcare") return "Healthcare";
+    if (industry === "legal") return "Legal";
+    if (industry === "professional-services") return "Professional Services";
+    if (industry === "education") return "Education";
+    if (industry === "retail-distribution") return "Retail & Distribution";
+    return industry || "";
   };
 
-  // Get service label
   const getServiceLabel = () => {
     if (serviceLabel) return serviceLabel;
-    if (service === 'modern-work-automation') return 'Modern Work & Automation';
-    if (service === 'data-ai-integration') return 'Data, AI & Integration';
-    if (service === 'business-applications') return 'Business Applications';
-    return service || '';
+    if (service === "modern-work-automation") return "Modern Work & Automation";
+    if (service === "data-ai-integration") return "Data, AI & Integration";
+    if (service === "business-applications") return "Business Applications";
+    return service || "";
   };
 
-  // Get platform label
   const getPlatformLabel = () => {
     if (platformLabel) return platformLabel;
-    if (platform === 'sharepoint') return 'SharePoint';
-    if (platform === 'fabric') return 'Microsoft Fabric';
-    if (platform === 'd365-sales') return 'Dynamics 365 Sales';
-    return platform || '';
+    if (platform === "sharepoint") return "SharePoint";
+    if (platform === "fabric") return "Microsoft Fabric";
+    if (platform === "d365-sales") return "Dynamics 365 Sales";
+    return platform || "";
   };
 
-  // Get type label
   const getTypeLabel = () => {
-    if (type === 'Challenges') return 'Challenges';
-    if (type === 'How-to guide') return 'How-to guide';
-    if (type === 'Features') return 'Features';
-    return type || '';
+    if (type === "Challenges") return "Challenges";
+    if (type === "How-to guide") return "How-to guide";
+    if (type === "Features") return "Features";
+    return type || "";
   };
 
-  // Build breadcrumb
-  const getBreadcrumb = () => {
-    const current = breadcrumb?.current || getIndustryLabel();
-    const parent = breadcrumb?.parent || 'Insights';
-    const parentLink = breadcrumb?.parentLink || '/blog';
-    return { parent, parentLink, current };
+  const breadcrumbData = {
+    current: breadcrumb?.current || getIndustryLabel() || title,
+    parent: breadcrumb?.parent || "Insights",
+    parentLink: breadcrumb?.parentLink || "/blog",
   };
 
-  const breadcrumbData = getBreadcrumb();
-
-  // Get hero data
   const heroData = hero || {
-    eyebrow: `${getPlatformLabel()} · ${getTypeLabel()}`,
-    title: title,
+    eyebrow: [getPlatformLabel(), getTypeLabel()].filter(Boolean).join(" · "),
+    title,
     lede: description,
-    ctaPrimary: data.ctaPrimary || { text: 'Talk to us about this', link: '/contact' },
-    ctaSecondary: data.ctaSecondary || { text: 'More insights', link: '/blog' },
-    takeaways: takeaways || []
+    ctaPrimary: data.ctaPrimary || { text: "Talk to us about this", link: "/contact" },
+    ctaSecondary: data.ctaSecondary || { text: "More insights", link: "/blog" },
+    takeaways: takeaways || [],
   };
 
-  // Get takeaways
   const heroTakeaways = heroData.takeaways || takeaways || [];
-
-  // Render content with icons
-  const renderContent = () => {
-    if (!content) return null;
-    // The content already has icons in it from the API
-    return <div dangerouslySetInnerHTML={{ __html: content }} />;
-  };
+  const validFaqs = Array.isArray(faqs) ? faqs.filter((f) => f?.question && f?.answer) : [];
 
   return (
     <main id="main">
@@ -154,24 +170,26 @@ function BlogPost() {
       <section className="svc-hero">
         <div className="wrap">
           <nav className="crumbs" aria-label="Breadcrumb">
-            <a href="/">Home</a><span>/</span>
-            <a href={breadcrumbData.parentLink}>{breadcrumbData.parent}</a><span>/</span>
+            <Link href="/">Home</Link>
+            <span>/</span>
+            <Link href={breadcrumbData.parentLink}>{breadcrumbData.parent}</Link>
+            <span>/</span>
             <b>{breadcrumbData.current}</b>
           </nav>
           <div className="svc-hero-grid">
             <div>
-              <span className="eyebrow">{heroData.eyebrow}</span>
+              {heroData.eyebrow && <span className="eyebrow">{heroData.eyebrow}</span>}
               <h1>{heroData.title}</h1>
               <p className="lede">{heroData.lede}</p>
               <div className="svc-cta">
-                <a className="btn btn-primary" href={'/contact'}>
-                  {heroData.ctaPrimary?.text || 'Talk to us about this'}
+                <Link className="btn btn-primary" href="/contact">
+                  {heroData.ctaPrimary?.text || "Talk to us about this"}
                   <svg><use href="#i-arrow-r" /></svg>
-                </a>
-                <a className="btn btn-ghost" href={heroData.ctaSecondary?.link || '/blog'}>
-                  {heroData.ctaSecondary?.text || 'More insights'}
+                </Link>
+                <Link className="btn btn-ghost" href={heroData.ctaSecondary?.link || "/blog"}>
+                  {heroData.ctaSecondary?.text || "More insights"}
                   <svg><use href="#i-arrow-r" /></svg>
-                </a>
+                </Link>
               </div>
             </div>
             {heroTakeaways.length > 0 && (
@@ -193,24 +211,91 @@ function BlogPost() {
 
       {/* Article Content */}
       <section className="section bg-paper">
-        <div className="wrap">
+        <article className="wrap">
           <div className="byline">
             <span className="bl-av"><svg><use href="#i-users" /></svg></span>
-            <span><b>{author || 'JJC Systems'}</b></span>
+            <span><b>{author || "JJC Systems"}</b></span>
+            {publishedAt && (
+              <>
+                <span className="sep">&middot;</span>
+                <time dateTime={publishedAt}>{formatDate(publishedAt)}</time>
+              </>
+            )}
             <span className="sep">&middot;</span>
-            <span>{formatDate(publishedAt)}</span>
-            <span className="sep">&middot;</span>
-            <span>{readTime || '8 min read'}</span>
-            <span className="sep">&middot;</span>
-            <span><a href={`/blog?industry=${industry}`}>{getIndustryLabel()}</a></span>
-            <span className="sep">&middot;</span>
-            <span><a href={`/blog?service=${service}`}>{getServiceLabel()}</a></span>
+            <span>{readTime || "8 min read"}</span>
+            {industry && (
+              <>
+                <span className="sep">&middot;</span>
+                <span>
+                  <Link href={`/blog?industry=${encodeURIComponent(industry)}`}>
+                    {getIndustryLabel()}
+                  </Link>
+                </span>
+              </>
+            )}
+            {service && (
+              <>
+                <span className="sep">&middot;</span>
+                <span>
+                  <Link href={`/blog?service=${encodeURIComponent(service)}`}>
+                    {getServiceLabel()}
+                  </Link>
+                </span>
+              </>
+            )}
           </div>
 
-          <div className="art">
-            {renderContent()}
-          </div>
-        </div>
+          {toc.length >= 2 && (
+            <nav
+              aria-label="Table of contents"
+              style={{
+                background: "#f8fafc",
+                border: "1px solid #e2e8f0",
+                borderRadius: "8px",
+                padding: "16px 20px",
+                marginBottom: "28px",
+                maxWidth: "720px",
+              }}
+            >
+              <strong style={{ display: "block", marginBottom: "8px", fontSize: "0.95rem" }}>
+                In this article
+              </strong>
+              <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "6px" }}>
+                {toc.map((item) => (
+                  <li
+                    key={item.id}
+                    style={{ marginLeft: item.level === "h3" ? "16px" : 0 }}
+                  >
+                    <a href={`#${item.id}`}>{item.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {htmlWithIds && (
+            <div className="art" dangerouslySetInnerHTML={{ __html: htmlWithIds }} />
+          )}
+
+          {validFaqs.length > 0 && (
+            <div className="faq-group" style={{ marginTop: "48px" }}>
+              <h2>Frequently asked questions</h2>
+              <div className="faq">
+                {validFaqs.map((faq, idx) => (
+                  <details key={idx}>
+                    <summary>
+                      {faq.question}
+                      <span className="pm"></span>
+                    </summary>
+                    <div className="ans">
+                      <p>{faq.answer}</p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </div>
+          )}
+        </article>
       </section>
 
       {/* CTA Section */}
@@ -219,11 +304,25 @@ function BlogPost() {
           <div className="cta-band reveal">
             <div>
               <h2>Recognise the problem?</h2>
-              <p>If this describes your situation, tell us where it hurts most. We will tell you what it would realistically take to fix in your environment, what we would measure, and whether we think it is worth doing at all.</p>
+              <p>
+                If this describes your situation, tell us where it hurts most. We will tell you
+                what it would realistically take to fix in your environment, what we would measure,
+                and whether we think it is worth doing at all.
+              </p>
             </div>
             <div className="cta-actions">
-              <a className="btn btn-primary" href="/contact">Request a consultation <svg><use href="#i-arrow-r" /></svg></a>
-              <a className="btn btn-ghost" href={`/platforms/${platform}`}>See our {getPlatformLabel()} page <svg><use href="#i-arrow-r" /></svg></a>
+              <Link className="btn btn-primary" href="/contact">
+                Request a consultation <svg><use href="#i-arrow-r" /></svg>
+              </Link>
+              {platform ? (
+                <Link className="btn btn-ghost" href={`/platforms/${platform}`}>
+                  See our {getPlatformLabel()} page <svg><use href="#i-arrow-r" /></svg>
+                </Link>
+              ) : (
+                <Link className="btn btn-ghost" href="/platforms">
+                  Explore our platforms <svg><use href="#i-arrow-r" /></svg>
+                </Link>
+              )}
               <small>We reply to every message within one business day.</small>
             </div>
           </div>
@@ -231,15 +330,15 @@ function BlogPost() {
           {/* Related Articles */}
           {related && related.length > 0 && (
             <>
-              <div className="sec-head reveal" style={{ marginTop: 'clamp(52px,7vw,86px)' }}>
+              <div className="sec-head reveal" style={{ marginTop: "clamp(52px,7vw,86px)" }}>
                 <span className="eyebrow">Keep reading</span>
                 <h2 className="h-sec wide">Related articles</h2>
               </div>
               <div className="rel-posts">
                 {related.map((post) => {
-                  const postPlatform = post.platformLabel || post.platform || '';
-                  const postIndustry = post.industryLabel || post.industry || '';
-                  const postIcon = post.icon || 'docs';
+                  const postPlatform = post.platformLabel || post.platform || "";
+                  const postIndustry = post.industryLabel || post.industry || "";
+                  const postIcon = post.icon || "docs";
 
                   return (
                     <article
@@ -249,26 +348,42 @@ function BlogPost() {
                       data-service={post.service}
                       data-industry={post.industry}
                     >
-                      <a className="bimg" href={`/blog/${post.slug}`} aria-label={post.title}>
+                      <Link className="bimg" href={`/blog/${post.slug}`} aria-label={post.title}>
                         {!post?.featureImage ? (
                           <>
                             <svg><use href={`#i-${postIcon}`} /></svg>
                             <span className="plat">{postPlatform}</span>
                           </>
-                        ) :
-                          <img src={post?.featureImage} alt={post?.featureImage || "featureImage"} />
-                        }
-                      </a>
+                        ) : (
+                          <Image
+                            src={post.featureImage}
+                            alt={post?.imageAlt || post?.title || "Blog article"}
+                            width={800}
+                            height={450}
+                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          />
+                        )}
+                      </Link>
                       <div className="bbody">
                         <div className="bmeta">
-                          <span className="tag ind">{postIndustry}</span>
-                          <span className="tag typ">{post.type || 'Article'}</span>
+                          {postIndustry && <span className="tag ind">{postIndustry}</span>}
+                          <span className="tag typ">{post.type || "Article"}</span>
                         </div>
-                        <h3><a href={`/blog/${post.slug}`}>{post.title}</a></h3>
+                        <h3><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3>
                         <p>{post.description}</p>
                         <div className="bfoot">
-                          <span>{formatDate(post.publishedAt)} &middot; {post.readTime || '8 min read'}</span>
-                          <a className="link-more" href={`/blog/${post.slug}`}>Read <svg><use href="#i-arrow-r" /></svg></a>
+                          <span>
+                            {post.publishedAt && (
+                              <>
+                                <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                                {" · "}
+                              </>
+                            )}
+                            {post.readTime || "8 min read"}
+                          </span>
+                          <Link className="link-more" href={`/blog/${post.slug}`}>
+                            Read <svg><use href="#i-arrow-r" /></svg>
+                          </Link>
                         </div>
                       </div>
                     </article>

@@ -1,12 +1,15 @@
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { fetchApi, assertUpstream } from "@/lib/server-data";
+import { articleSchema, breadcrumbSchema } from "@/lib/schema";
 import PreloadApi from "@/components/PreloadApi";
+import JsonLd from "@/components/JsonLd";
 import View from "@/views/success/SuccessStoryPatientOutreachThatPeopleActuallyRespondTo";
 
-// SSG + ISR: pages from generateStaticParams are built at `next build`;
-// anything else is rendered on first request. All are re-validated every 10 minutes.
 export const revalidate = 600;
+
+const formatSlug = (s = "") =>
+  s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export async function generateStaticParams() {
   return [];
@@ -16,13 +19,19 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const { data: apiData } = await fetchApi("getCaseStudyStoryBySlug", slug);
   const pageData = apiData?.data;
+  const label = pageData?.title || formatSlug(slug);
   return buildMetadata(
-    pageData?.seo?.metaTitle || "Patient outreach that people actually respond to | Client Success | JJC Systems",
-    pageData?.seo?.metaDescription || "Communication delays and fragmented patient data were limiting access to care. Outreach was generic, arrived late, and the organization could not tell which channels were working.",
+    pageData?.seo?.metaTitle || `${label} | Client Success`,
+    pageData?.seo?.metaDescription ||
+      pageData?.summary ||
+      pageData?.description ||
+      `Case study: ${label} — challenge, solution architecture, and measurable outcomes by JJC Systems.`,
     {
       keywords: pageData?.seo?.keywords,
       canonicalUrl: pageData?.seo?.canonicalUrl,
       ogImage: pageData?.seo?.ogImage,
+      type: "article",
+      modifiedTime: pageData?.updatedAt,
     },
     { path: `/success/story/${slug}` }
   );
@@ -34,13 +43,33 @@ export default async function Page({ params }) {
   if (storyRes.status === 404) notFound();
   assertUpstream(storyRes);
 
-  // Related stories are keyed by the story's _id (same arg the view passes to its hook)
-  const storyId = storyRes.data?.data?._id;
+  const pageData = storyRes.data?.data;
+  const storyId = pageData?._id;
   const relatedRes = storyId ? await fetchApi("getRelatedStoryById", storyId) : { data: null };
   if (storyId) assertUpstream(relatedRes, { allow404: true });
 
+  const title = pageData?.title || formatSlug(slug);
+
   return (
     <>
+      <JsonLd
+        data={[
+          articleSchema({
+            type: "Article",
+            title,
+            description: pageData?.seo?.metaDescription || pageData?.summary || pageData?.description,
+            path: `/success/story/${slug}`,
+            image: pageData?.seo?.ogImage,
+            datePublished: pageData?.createdAt,
+            dateModified: pageData?.updatedAt,
+          }),
+          breadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Client Success", url: "/case-studies" },
+            { name: title, url: `/success/story/${slug}` },
+          ]),
+        ]}
+      />
       <PreloadApi
         entries={[
           { endpointName: "getCaseStudyStoryBySlug", arg: slug, value: storyRes.data },
