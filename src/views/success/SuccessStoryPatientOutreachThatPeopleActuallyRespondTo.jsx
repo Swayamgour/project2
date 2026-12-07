@@ -5,6 +5,7 @@ import Link from "next/link";
 import usePageEffects from "../../hooks/usePageEffects.js";
 import { useParams } from "next/navigation";
 import { useGetCaseStudyStoryBySlugQuery, useGetRelatedStoryByIdQuery } from "../../redux/api.jsx";
+import { normalizeLink } from "../../lib/normalizeLink.js";
 import HeroSection from "../../components/HeroSection.jsx";
 import Loader from "../../components/Loader.jsx";
 // import HeroSection from "./components/HeroSection.jsx"; // Adjust the path as needed
@@ -89,7 +90,7 @@ export default function SuccessStoryPatientOutreachThatPeopleActuallyRespondTo()
       <Link
         key={index}
         className="rel reveal"
-        href={`/success/story/${story.slug}`}
+        href={normalizeLink(`/success/story/${story.slug}`)}
       >
         {/* <span className="rel-icon"> */}
 
@@ -129,7 +130,7 @@ export default function SuccessStoryPatientOutreachThatPeopleActuallyRespondTo()
         }}
         breadcrumbs={breadcrumbs.map(item => ({
           label: item.label,
-          link: item.link || null,
+          link: item.link ? normalizeLink(item.link) : null,
         }))}
       />
 
@@ -333,7 +334,7 @@ export default function SuccessStoryPatientOutreachThatPeopleActuallyRespondTo()
               </a>
               <a
                 className="btn btn-ghost"
-                href={cta?.secondaryButton?.link || "/success/capability-business-applications"}
+                href={normalizeLink(cta?.secondaryButton?.link, "/success/business-applications")}
               >
                 {cta?.secondaryButton?.label || "More Business Applications stories"}
                 <svg>

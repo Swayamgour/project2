@@ -4,6 +4,7 @@ import { useRef } from "react";
 import usePageEffects from "../../hooks/usePageEffects.js";
 import { useParams } from "next/navigation";
 import { useGetServiceBySlugQuery } from "../../redux/api.jsx";
+import { normalizeLink } from "../../lib/normalizeLink.js";
 import HeroSection from "../../components/HeroSection.jsx";
 import Loader from "../../components/Loader.jsx";
 import renderRichText from "../../config/renderRichText.jsx";
@@ -584,7 +585,7 @@ export default function ServicesItStrategyConsulting() {
                                     {cta.secondaryLabel && (
                                         <a
                                             className="btn btn-ghost"
-                                            href={cta.secondaryLink || "/services"}
+                                            href={normalizeLink(cta.secondaryLink, "/services")}
                                         >
                                             {cta.secondaryLabel}{" "}
                                             <svg><use href="#i-arrow-r"></use></svg>
@@ -610,7 +611,7 @@ export default function ServicesItStrategyConsulting() {
                                     {relatedItems.items.map((item, index) => (
                                         <a
                                             className="rel reveal"
-                                            href={item.link || "#"}
+                                            href={normalizeLink(item.link, "#")}
                                             key={index}
                                         >
                                             {item.icon && (

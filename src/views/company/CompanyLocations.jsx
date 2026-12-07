@@ -91,8 +91,8 @@ export default function CompanyLocations() {
 
             {/* </div> */}
             <div className="loc-grid">
-              {locations?.map((e) => (
-                <article className="loc reveal">
+              {locations?.map((e, i) => (
+                <article key={e?.title || i} className="loc reveal">
                   <b>{e?.title}</b>
                   <span className="tz">{e?.timezone}</span>
                   <p>
@@ -117,8 +117,8 @@ export default function CompanyLocations() {
               </p>
             </div>
             <div className="loc-grid">
-              {locationSuid?.map((e) => (
-                <article className="loc reveal">
+              {locationSuid?.map((e, i) => (
+                <article key={e?.title || i} className="loc reveal">
                   <b>{e?.title}</b>
                   <span className="tz">{e?.timezone}</span>
                   <p>
@@ -141,8 +141,8 @@ export default function CompanyLocations() {
               </p>
             </div>
             <div className="loc-grid">
-              {locationIndia?.map((e) => (
-                <article className="loc reveal">
+              {locationIndia?.map((e, i) => (
+                <article key={e?.title || i} className="loc reveal">
                   <b>{e?.title}</b>
                   <span className="tz">{e?.timezone}</span>
                   <p>

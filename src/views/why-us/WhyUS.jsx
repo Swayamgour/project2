@@ -60,7 +60,7 @@ const WhyUS = () => {
                         <a href="#people">Our people</a>
                         <a href="#difference">What is different</a>
                         <a href="#values">Values</a>
-                        <a className="subnav-cta link-more" href="contact.html">
+                        <a className="subnav-cta link-more" href="/contact">
                             Contact us{' '}
                             <svg>
                                 <use href="#i-arrow-r" />
@@ -439,7 +439,7 @@ const WhyUS = () => {
                                         <use href="#i-arrow-r" />
                                     </svg>
                                 </a>
-                                <a className="btn btn-ghost" href="inquiries.html">
+                                <a className="btn btn-ghost" href="/contact">
                                     Just ask a question{' '}
                                     <svg>
                                         <use href="#i-arrow-r" />

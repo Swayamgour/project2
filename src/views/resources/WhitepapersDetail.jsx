@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useGetWhitepapersBySlugQuery } from '../../redux/api';
+import { normalizeLink } from '../../lib/normalizeLink';
 import Loader from '../../components/Loader.jsx';
 
 function WhitepapersDetail() {
@@ -314,7 +315,7 @@ function WhitepapersDetail() {
                                     </Link>
                                 )}
                                 {whitepaper.ctaBandSecondary && (
-                                    <Link className="btn btn-ghost" href={whitepaper.ctaBandSecondary.link || '/checklists'}>
+                                    <Link className="btn btn-ghost" href={normalizeLink(whitepaper.ctaBandSecondary.link, '/resources/checklists')}>
                                         {whitepaper.ctaBandSecondary.text || 'Run the related checklist'} <svg><use href="#i-arrow-r" /></svg>
                                     </Link>
                                 )}

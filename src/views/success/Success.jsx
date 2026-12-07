@@ -122,7 +122,7 @@ export default function Success() {
     primaryCtaLink: "/#contact",
 
     secondaryCtaText: "Explore all success stories",
-    secondaryCtaAnchor: "/success",
+    secondaryCtaAnchor: "#industries",
 
     glance: {
       title: featuredIndustry?.glanceHeading || "Where these come from",
@@ -292,7 +292,7 @@ export default function Success() {
           </div>
 
           <p style={{ marginTop: '26px' }}>
-            <a className="link-more" href="/success/featured">
+            <a className="link-more" href="/featured-success">
               Read the full story <svg><use href="#i-arrow-r"></use></svg>
             </a>
           </p>

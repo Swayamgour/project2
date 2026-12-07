@@ -20,6 +20,11 @@ export async function generateMetadata({ params }) {
   const { data: apiData } = await fetchApi("getCaseStudyBySlug", slug);
   const pageData = apiData?.data;
   const label = pageData?.title || formatSlug(slug);
+  const rawCanonical = pageData?.seo?.canonicalUrl;
+  const safeCanonical =
+    rawCanonical && !String(rawCanonical).includes("/client-success")
+      ? rawCanonical
+      : undefined;
   return buildMetadata(
     pageData?.seo?.metaTitle || `${label} Success Stories`,
     pageData?.seo?.metaDescription ||
@@ -27,7 +32,7 @@ export async function generateMetadata({ params }) {
       `Documented Microsoft platform outcomes in ${label}, with the challenge, approach, and measured results.`,
     {
       keywords: pageData?.seo?.keywords,
-      canonicalUrl: pageData?.seo?.canonicalUrl,
+      canonicalUrl: safeCanonical,
       ogImage: pageData?.seo?.ogImage,
     },
     { path: `/success/${slug}` }

@@ -4,6 +4,7 @@ import React from 'react';
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useGetGuideBySlugQuery } from '../../redux/api';
+import { normalizeLink } from '../../lib/normalizeLink';
 import Loader from '../../components/Loader';
 import HeroSection from '../../components/HeroSection';
 
@@ -46,7 +47,7 @@ function GuideDetail() {
     },
     {
       label: "Guides",
-      link: "/guides",
+      link: "/resources/guides",
     },
     {
       label: guide.platformLabel || guide.platform,
@@ -325,7 +326,7 @@ function GuideDetail() {
                     </a>
                   )}
                   {guide.ctaBandSecondary && (
-                    <a className="btn btn-ghost" href={guide.ctaBandSecondary.link}>
+                    <a className="btn btn-ghost" href={normalizeLink(guide.ctaBandSecondary.link, "/resources/guides")}>
                       {guide.ctaBandSecondary.text} <svg><use href="#i-arrow-r" /></svg>
                     </a>
                   )}
@@ -342,9 +343,13 @@ function GuideDetail() {
                   <h2 className="h-sec wide">Related guides</h2>
                 </div>
                 <div className="rel-posts">
-                  {guide.relatedGuides.map((related, index) => (
+                  {guide.relatedGuides.map((related, index) => {
+                    const relatedHref = related.slug?.startsWith("/")
+                      ? normalizeLink(related.slug, "/resources/guides")
+                      : `/resources/guide/${related.slug}`;
+                    return (
                     <article key={index} className="bpost">
-                      <a className="bimg" href={related.slug}>
+                      <a className="bimg" href={relatedHref}>
                         <svg><use href={`#i-${related.icon || 'erp'}`} /></svg>
                         <span className="plat">{related.platformLabel || related.platform}</span>
                       </a>
@@ -353,7 +358,7 @@ function GuideDetail() {
                           <span className="tag ind">{related.industryLabel || related.industry}</span>
                           <span className="tag lvl" data-l={related.level}>{related.level}</span>
                         </div>
-                        <h3><a href={related.slug}>{related.title}</a></h3>
+                        <h3><a href={relatedHref}>{related.title}</a></h3>
                         <p>{related.description}</p>
                         <div className="bfoot">
                           <span>{new Date(related.publishedAt).toLocaleDateString('en-US', {
@@ -361,13 +366,14 @@ function GuideDetail() {
                             month: 'long',
                             year: 'numeric'
                           })} &middot; {related.readTime}</span>
-                          <a className="link-more" href={related.slug}>
+                          <a className="link-more" href={relatedHref}>
                             Open <svg><use href="#i-arrow-r" /></svg>
                           </a>
                         </div>
                       </div>
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
               </>
             )}

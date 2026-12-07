@@ -239,14 +239,14 @@ export const platforms = [
         title: "Dynamics 365",
         description: "Connected ERP, CRM, service and project operations.",
         items: [
-            { label: "Dynamics 365 Business Central", link: "/platforms/business-central" },
-            { label: "Dynamics 365 Finance", link: "/platforms/d365-finance" },
-            { label: "Dynamics 365 Sales", link: "/platforms/d365-sales" },
-            { label: "Dynamics 365 Customer Service", link: "/platforms/d365-customer-service" },
-            { label: "Dynamics 365 Field Service", link: "/platforms/d365-field-service" },
-            { label: "Dynamics 365 Customer Insights", link: "/platforms/d365-customer-insights" },
-            { label: "Dynamics 365 Contact Center", link: "/platforms/d365-contact-center" },
-            { label: "Dynamics 365 Project Operations", link: "/platforms/d365-project-operations" }
+            { label: "Dynamics 365 Business Central", link: "/platforms/dynamics-365-business-central" },
+            { label: "Dynamics 365 Finance", link: "/platforms/dynamics-365-finance" },
+            { label: "Dynamics 365 Sales", link: "/platforms/dynamics-365-sales" },
+            { label: "Dynamics 365 Customer Service", link: "/platforms/dynamics-365-customer-service" },
+            { label: "Dynamics 365 Field Service", link: "/platforms/dynamics-365-field-service" },
+            { label: "Dynamics 365 Customer Insights", link: "/platforms/dynamics-365-customer-insights" },
+            { label: "Dynamics 365 Contact Center", link: "/platforms/dynamics-365-contact-center" },
+            { label: "Dynamics 365 Project Operations", link: "/platforms/dynamics-365-project-operations" }
         ]
     },
     {
@@ -254,7 +254,7 @@ export const platforms = [
         title: "Data, AI &<br />Automation",
         description: "Analytics, low-code applications and intelligent automation.",
         items: [
-            { label: "Microsoft Power Platform", link: "/platforms/power-platform" },
+            { label: "Microsoft Power Platform", link: "/platforms/microsoft-power-platform" },
             { label: "Microsoft Fabric", link: "/platforms/microsoft-fabric" }
         ]
     },
@@ -263,8 +263,8 @@ export const platforms = [
         title: "Cloud, Security &<br />Infrastructure",
         description: "Scalable cloud foundations, secure endpoints and modern infrastructure.",
         items: [
-            { label: "Microsoft Azure Cloud", link: "/platforms/azure-cloud" },
-            { label: "Microsoft Azure Virtual Desktop", link: "/platforms/azure-virtual-desktop" },
+            { label: "Microsoft Azure Cloud", link: "/platforms/microsoft-azure-cloud" },
+            { label: "Microsoft Azure Virtual Desktop", link: "/platforms/microsoft-azure-virtual-desktop" },
             { label: "Microsoft Defender", link: "/platforms/microsoft-defender" }
         ]
     }

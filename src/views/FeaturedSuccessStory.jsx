@@ -44,7 +44,7 @@ export default function FeaturedSuccessStory() {
         },
         {
             label: "Client Success",
-            link: "/success",
+            link: "/case-studies",
         },
         {
             label: "Featured Story",
@@ -62,7 +62,7 @@ export default function FeaturedSuccessStory() {
         primaryCtaLink: "/#contact",
 
         secondaryCtaText: "Explore all success stories",
-        secondaryCtaAnchor: "/success",
+        secondaryCtaAnchor: "/case-studies",
 
         glance: {
             title: "Where these come from",

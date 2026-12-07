@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import usePageEffects from "../../hooks/usePageEffects.js";
 import { useGetCaseStudyBySlugQuery } from "../../redux/api.jsx";
+import { normalizeLink } from "../../lib/normalizeLink.js";
 import HeroSection from "../../components/HeroSection.jsx";
 import Loader from "../../components/Loader.jsx";
 // import HeroSection from "./components/HeroSection.jsx"; // Assuming you have this component
@@ -102,9 +103,9 @@ export default function SuccessIndustryHealthcare() {
           heading: heroSection?.title || "What good looks like in Healthcare",
           lede: heroSection?.description || "",
           primaryCtaText: heroSection?.buttons?.[0]?.label || "Talk to our team",
-          primaryCtaLink: heroSection?.buttons?.[0]?.link || "/#contact",
+          primaryCtaLink: normalizeLink(heroSection?.buttons?.[0]?.link, "/#contact"),
           secondaryCtaText: heroSection?.buttons?.[1]?.label || "Explore all success stories",
-          secondaryCtaLink: heroSection?.buttons?.[1]?.link || "/success",
+          secondaryCtaLink: normalizeLink(heroSection?.buttons?.[1]?.link, "/case-studies"),
           glance: {
             title: heroSection?.glance?.title || "Where these come from",
             items: heroSection?.glance?.items || [],
@@ -113,7 +114,7 @@ export default function SuccessIndustryHealthcare() {
         }}
         breadcrumbs={heroSection?.breadcrumb?.map(item => ({
           label: item.title,
-          link: item.link || null,
+          link: item.link ? normalizeLink(item.link) : null,
         })) || []}
       />
 
@@ -234,7 +235,7 @@ export default function SuccessIndustryHealthcare() {
                   <Link
                     key={index}
                     className="rel reveal in"
-                    href={`/success/${slugify(item?.title)}`}
+                    href={normalizeLink(`/success/${slugify(item?.title)}`)}
                   >
                     {/* {console.log()} */}
                     {/* <span className="rel-icon"> */}

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import usePageEffects from "../../hooks/usePageEffects.js";
 import { useParams } from "next/navigation";
 import { useGetPlatformBySlugQuery } from "../../redux/api.jsx";
+import { normalizeLink } from "../../lib/normalizeLink.js";
 import HeroSection from "../../components/HeroSection.jsx";
 import Loader from "../../components/Loader.jsx";
 
@@ -268,7 +269,7 @@ export default function PlatformsMicrosoft365() {
   const renderRelatedItems = (items) => (
     <div className="rel-grid">
       {items.map((item, index) => (
-        <a className="rel reveal" href={item.link || "#"} key={index}>
+        <a className="rel reveal" href={normalizeLink(item.link, "#")} key={index}>
           <div className="icon-tile">
             <svg><use href={`#i-${item.icon}`}></use></svg>
           </div>
@@ -535,7 +536,7 @@ export default function PlatformsMicrosoft365() {
                   <svg><use href="#i-arrow-r"></use></svg>
                 </a>
                 {cta.secondaryLabel && (
-                  <a className="btn btn-ghost" href={cta.secondaryLink}>
+                  <a className="btn btn-ghost" href={normalizeLink(cta.secondaryLink, "/platforms")}>
                     {cta.secondaryLabel}{" "}
                     <svg><use href="#i-arrow-r"></use></svg>
                   </a>

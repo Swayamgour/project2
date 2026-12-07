@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useGetBlogBySlugQuery } from "../../redux/api";
+import { resolvePlatformHref } from "../../lib/normalizeLink";
 import Loader from "../../components/Loader";
 
 function slugifyHeading(text = "") {
@@ -315,7 +316,7 @@ function BlogPost() {
                 Request a consultation <svg><use href="#i-arrow-r" /></svg>
               </Link>
               {platform ? (
-                <Link className="btn btn-ghost" href={`/platforms/${platform}`}>
+                <Link className="btn btn-ghost" href={resolvePlatformHref(platform)}>
                   See our {getPlatformLabel()} page <svg><use href="#i-arrow-r" /></svg>
                 </Link>
               ) : (

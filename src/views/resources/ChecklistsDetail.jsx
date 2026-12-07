@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useGetChecklistsBySlugQuery } from '../../redux/api';
+import { normalizeLink } from '../../lib/normalizeLink';
 import Loader from '../../components/Loader.jsx';
 import HeroSection from '../../components/HeroSection.jsx';
 
@@ -375,7 +376,7 @@ function ChecklistDetail() {
                                     </Link>
                                 )}
                                 {checklist.ctaBandSecondary && (
-                                    <Link className="btn btn-ghost" href={checklist.ctaBandSecondary.link || '/guides'}>
+                                    <Link className="btn btn-ghost" href={normalizeLink(checklist.ctaBandSecondary.link, '/resources/guides')}>
                                         {checklist.ctaBandSecondary.text || 'Read the related guides'} <svg><use href="#i-arrow-r" /></svg>
                                     </Link>
                                 )}
